@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Islet — a calmer menu bar for macOS. Download the latest release."
+    />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>Islet — Download for macOS</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a1628'/%3E%3Ccircle cx='16' cy='17' r='7' fill='%235eead4'/%3E%3C/svg%3E" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #060d18;
+        --bg-elevated: #0c1628;
+        --text: #e8eef7;
+        --muted: #8b9bb5;
+        --accent: #5eead4;
+        --accent-dim: #2dd4bf;
+        --border: rgba(148, 163, 184, 0.18);
+        --glow: rgba(94, 234, 212, 0.35);
+        --font: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+        --mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: var(--font);
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .bg {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        background:
+          radial-gradient(ellipse 80% 50% at 50% -10%, rgba(45, 212, 191, 0.12), transparent),
+          radial-gradient(ellipse 60% 40% at 100% 50%, rgba(56, 189, 248, 0.06), transparent),
+          var(--bg);
+      }
+
+      .wrap {
+        max-width: 42rem;
+        margin: 0 auto;
+        padding: 3rem 1.5rem 4rem;
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: 2.5rem;
+      }
+
+      .logo {
+        width: 4rem;
+        height: 4rem;
+        margin: 0 auto 1.25rem;
+        border-radius: 1.1rem;
+        background: linear-gradient(145deg, var(--bg-elevated), #122038);
+        border: 1px solid var(--border);
+        box-shadow: 0 0 40px var(--glow);
+        display: grid;
+        place-items: center;
+      }
+
+      .logo span {
+        width: 1.5rem;
+        height: 1.5rem;
+        border-radius: 50%;
+        background: var(--accent);
+        box-shadow: 0 0 20px var(--glow);
+      }
+
+      h1 {
+        font-size: clamp(2rem, 5vw, 2.75rem);
+        font-weight: 650;
+        letter-spacing: -0.03em;
+        margin: 0 0 0.5rem;
+      }
+
+      .tagline {
+        color: var(--muted);
+        font-size: 1.125rem;
+        margin: 0;
+        max-width: 32rem;
+        margin-inline: auto;
+      }
+
+      .card {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        margin-bottom: 1.25rem;
+      }
+
+      .card h2 {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        margin: 0 0 1rem;
+        font-weight: 600;
+      }
+
+      .download-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        align-items: center;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 0.85rem 1.35rem;
+        font-size: 1rem;
+        font-weight: 600;
+        text-decoration: none;
+        border-radius: 0.65rem;
+        border: none;
+        cursor: pointer;
+        transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+      }
+
+      .btn-primary {
+        background: linear-gradient(180deg, var(--accent), var(--accent-dim));
+        color: #042f2e;
+        box-shadow: 0 4px 24px var(--glow);
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 32px var(--glow);
+      }
+
+      .btn-primary:disabled,
+      .btn-primary.is-waiting {
+        opacity: 0.55;
+        cursor: wait;
+        pointer-events: none;
+      }
+
+      .btn-secondary {
+        background: transparent;
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+
+      .btn-secondary:hover {
+        border-color: var(--muted);
+      }
+
+      .meta {
+        font-size: 0.875rem;
+        color: var(--muted);
+        margin-top: 1rem;
+      }
+
+      .meta code {
+        font-family: var(--mono);
+        font-size: 0.8rem;
+        background: rgba(0, 0, 0, 0.25);
+        padding: 0.15rem 0.4rem;
+        border-radius: 0.35rem;
+        word-break: break-all;
+      }
+
+      .steps {
+        margin: 0;
+        padding-left: 1.2rem;
+        color: var(--muted);
+      }
+
+      .steps li {
+        margin-bottom: 0.5rem;
+      }
+
+      .steps strong {
+        color: var(--text);
+        font-weight: 600;
+      }
+
+      footer {
+        text-align: center;
+        margin-top: 2.5rem;
+        font-size: 0.875rem;
+        color: var(--muted);
+      }
+
+      footer a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+
+      footer a:hover {
+        text-decoration: underline;
+      }
+
+      .error {
+        color: #fca5a5;
+        font-size: 0.9rem;
+        margin-top: 0.75rem;
+      }
+
+      .hero-img {
+        width: 100%;
+        border-radius: 0.75rem;
+        border: 1px solid var(--border);
+        margin-top: 1rem;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg" aria-hidden="true"></div>
+    <div class="wrap">
+      <header>
+        <div class="logo" aria-hidden="true"><span></span></div>
+        <h1>Islet</h1>
+        <p class="tagline">
+          A calmer menu bar for macOS — music, meetings, calls, agents, weather, and a tidy row of icons.
+        </p>
+      </header>
+
+      <section class="card" aria-labelledby="download-heading">
+        <h2 id="download-heading">Download</h2>
+        <div class="download-row">
+          <a
+            id="download-btn"
+            class="btn btn-primary is-waiting"
+            href="#"
+            rel="noopener"
+            aria-busy="true"
+          >
+            Loading latest release…
+          </a>
+          <a
+            class="btn btn-secondary"
+            href="https://github.com/dophuan/hidden-nav/releases"
+            rel="noopener noreferrer"
+          >
+            All releases
+          </a>
+        </div>
+        <p class="meta" id="release-meta">Requires macOS 14 or later.</p>
+        <p class="error" id="release-error" hidden></p>
+      </section>
+
+      <section class="card" aria-labelledby="install-heading">
+        <h2 id="install-heading">Install</h2>
+        <ol class="steps">
+          <li>Open the <strong>.dmg</strong> and drag <strong>Islet</strong> to <strong>Applications</strong>.</li>
+          <li>Launch Islet and follow the short setup (permissions, hidden icons, features).</li>
+          <li>
+            If macOS blocks the app:
+            <strong>System Settings → Privacy &amp; Security → Open Anyway</strong>.
+          </li>
+        </ol>
+        <img
+          class="hero-img"
+          src="https://raw.githubusercontent.com/dophuan/hidden-nav/main/docs/media/island.gif"
+          alt="Islet island cycling through music, meetings, and weather"
+          width="672"
+          height="378"
+          loading="lazy"
+        />
+      </section>
+
+      <footer>
+        <p>
+          <a href="https://github.com/dophuan/hidden-nav">Source on GitHub</a>
+          · MIT License
+        </p>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        const REPO = "dophuan/hidden-nav";
+        const btn = document.getElementById("download-btn");
+        const meta = document.getElementById("release-meta");
+        const err = document.getElementById("release-error");
+
+        function setWaiting() {
+          btn.classList.add("is-waiting");
+          btn.setAttribute("aria-busy", "true");
+        }
+
+        function clearWaiting(label) {
+          btn.classList.remove("is-waiting");
+          btn.removeAttribute("aria-busy");
+          if (label) btn.textContent = label;
+        }
+
+        fetch("https://api.github.com/repos/" + REPO + "/releases/latest", {
+          headers: { Accept: "application/vnd.github+json" },
+        })
+          .then(function (res) {
+            if (res.status === 404) {
+              throw new Error("no_release");
+            }
+            if (!res.ok) throw new Error("api_" + res.status);
+            return res.json();
+          })
+          .then(function (data) {
+            const tag = data.tag_name || "";
+            const assets = data.assets || [];
+            const dmg = assets.find(function (a) {
+              return /\.dmg$/i.test(a.name);
+            });
+
+            if (!dmg || !dmg.browser_download_url) {
+              throw new Error("no_dmg");
+            }
+
+            btn.href = dmg.browser_download_url;
+            btn.setAttribute("download", dmg.name);
+            clearWaiting("Download for macOS");
+
+            const parts = ["Version " + tag, "Requires macOS 14 or later."];
+            if (dmg.size) {
+              const mb = (dmg.size / (1024 * 1024)).toFixed(1);
+              parts.unshift(mb + " MB");
+            }
+            meta.textContent = parts.join(" · ");
+          })
+          .catch(function (e) {
+            clearWaiting("Releases on GitHub");
+            btn.href = "https://github.com/" + REPO + "/releases";
+            btn.removeAttribute("download");
+            btn.setAttribute("rel", "noopener noreferrer");
+
+            if (e && e.message === "no_release") {
+              meta.textContent =
+                "No public release yet — watch the repo or check back after the first tagged build.";
+            } else {
+              err.hidden = false;
+              err.textContent =
+                "Could not load the latest release automatically. Use “All releases” or the button above.";
+            }
+          });
+      })();
+    </script>
+  </body>
+</html>
