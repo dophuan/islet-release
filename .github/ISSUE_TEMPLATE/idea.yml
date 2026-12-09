@@ -1,0 +1,24 @@
+name: Idea or feedback
+description: Suggest a feature, or tell us what you think.
+labels: [feedback]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea or feedback
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What would it help you do?
+  - type: input
+    id: islet
+    attributes:
+      label: Islet version
+      placeholder: "1.0.0"
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      placeholder: "macOS 27.0"
