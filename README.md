@@ -8,11 +8,10 @@ Islet is a macOS menu bar app: it hides the menu bar icons you don't need and ke
 
 1. Download `Islet-<version>.dmg` from the [latest release](https://github.com/dophuan/islet-release/releases/latest).
 2. Open the DMG and drag **Islet** into **Applications**.
-3. Open Islet. The first time, macOS may say it can't be opened, because Islet isn't notarized by Apple yet:
-   open **System Settings › Privacy & Security**, scroll down and click **Open Anyway**.
+3. Open Islet. It is signed with a Developer ID and notarized by Apple, so it opens like any other app.
 4. Grant the permissions Islet asks for (Accessibility is needed to manage menu bar icons).
 
-Updates are signed with the same certificate, so permissions you grant are kept when you update.
+Every version is signed with the same Developer ID, so permissions you grant are kept when you update.
 
 ## Requirements
 
@@ -28,7 +27,9 @@ This repository hosts Islet's public downloads and website only; the source code
 
 ## Publishing a new version
 
-1. Build the DMG from the source repository: `bash scripts/build_dmg.sh` (output: `build/Islet-<version>.dmg`).
+1. Build, sign and notarize the DMG from the source repository:
+   `DEVELOPER_ID="Developer ID Application: An Do (GL2URW23C6)" NOTARY_PROFILE=AC_PASSWORD bash scripts/build_dmg.sh`
+   (output: `build/Islet-<version>.dmg`).
 2. Create the release here and attach the DMG:
 
    ```bash
