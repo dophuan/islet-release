@@ -6,19 +6,16 @@
     <title>Islet — a calmer menu bar for macOS</title>
     <meta
       name="description"
-      content="Islet hides the menu bar icons you don't need and turns the menu bar into a small island that shows what matters now."
+      content="Islet hides the menu bar icons you don't need and turns the menu bar into a small island: music, agents, meetings, weather, a clipboard manager and a shelf."
     />
     <link rel="icon" type="image/png" href="media/icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap"
-    />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap" />
     <style>
-      /* Hallmark v2.0.0 · redesign · direction: custom, sea-and-sky from the app icon (deal: manual, references not bundled) · genre: editorial · job: download · signature: the island itself, built live in a menu bar and cycling through its real states */
-      /* critique: one object carries the page (the black island on a pale sky); type is big and quiet; no counters, no logo wall, no card grids; the release facts come from the GitHub API and fall back to the releases page */
-      /* waive 47a: the menu bar band is not a window; it is the product's only habitat, drawn as one strip with the real clock and status glyphs */
+      /* Hallmark v2.0.0 · redesign · direction: custom, sea-and-sky from the app icon (deal: manual, references not bundled) · genre: editorial · job: download · signature: the real island, rendered from the app's own views, cycling in a menu bar */
+      /* critique: every product picture is the app's own SwiftUI view rendered at 4x (pills) or 2x (panels), and the bar glyphs are the real SF Symbols; four feature sections (weather, hiding, clipboard, shelf) alternate composition so no two read alike */
+      /* waive 47a: the menu bar band is not a window; it is the island's only habitat, drawn as one strip with real SF Symbol glyphs */
 
       :root {
         --sky: #f3f7fb;
@@ -34,14 +31,9 @@
         --wall-a: #d98ba0;
         --wall-b: #ee6470;
         --bar-text: #ffffff;
-        --island: #0a0a0c;
-        --island-text: #f4f4f6;
-        --island-dim: #a4a4ad;
-        --glow-orange: #ff8a2a;
-        --glow-blue: #4a78ff;
-        --onair: #e5383b;
-        --onair-bg: #4a1213;
-        --mint: #34c57a;
+        --night: #0f1724;
+        --night-soft: #9fb0c6;
+        --shadow: rgba(13, 27, 46, 0.18);
 
         --font-display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
         --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
@@ -74,9 +66,6 @@
       body {
         overflow-x: clip;
       }
-      html {
-        -webkit-text-size-adjust: 100%;
-      }
       body {
         margin: 0;
         background: var(--sky);
@@ -100,12 +89,10 @@
         outline-offset: 3px;
         transition: none;
       }
-
       .wrap {
         width: min(100% - 2.5rem, var(--container));
         margin-inline: auto;
       }
-
       h1,
       h2 {
         font-family: var(--font-display);
@@ -125,6 +112,11 @@
       }
       p {
         margin: 0;
+      }
+      kbd {
+        font-family: var(--font-body);
+        font-weight: 600;
+        color: var(--ink);
       }
 
       /* Nav */
@@ -224,16 +216,13 @@
       .release-facts div {
         display: grid;
       }
-      .release-facts dt {
-        color: var(--ink-soft);
-      }
       .release-facts dd {
         margin: 0;
         color: var(--ink);
         font-weight: 600;
       }
 
-      /* The menu bar and the island (signature) */
+      /* The menu bar and the island (signature): the pills are the app's own views */
       .stage {
         margin-top: var(--space-5);
       }
@@ -241,8 +230,8 @@
         display: flex;
         align-items: center;
         justify-content: flex-end;
-        gap: 0.9em;
-        height: 3.6em;
+        gap: 0.85em;
+        height: 3.4em;
         padding-inline: 1em;
         border-radius: var(--radius-media);
         background: linear-gradient(90deg, var(--wall-a), var(--wall-b));
@@ -251,8 +240,8 @@
         font-size: clamp(1.1rem, 0.45rem + 1.85vw, 2.1rem);
       }
       .bar-glyph {
-        width: 1.25em;
-        height: 1.25em;
+        height: 0.8em;
+        width: auto;
         flex: none;
       }
       .bar-clock {
@@ -260,98 +249,22 @@
       }
       .island-slot {
         position: relative;
-        width: 16em;
-        height: 2.35em;
+        width: 14em;
+        height: 2.1em;
         flex: none;
       }
       .island {
         position: absolute;
-        inset-block: 0;
+        top: 0;
         right: 0;
-        display: flex;
-        align-items: center;
-        gap: 0.6em;
-        padding-inline: 0.5em 0.75em;
-        border-radius: 0.7em;
-        background: var(--island);
-        color: var(--island-text);
-        font-size: 0.92em;
-        font-variant-numeric: tabular-nums;
-        white-space: nowrap;
+        height: 100%;
+        width: auto;
+        max-width: none;
         opacity: 0;
       }
       .island:first-child {
         opacity: 1;
       }
-      .glow-orange {
-        box-shadow: 0 0 0 2px var(--glow-orange), 0 0 26px -2px var(--glow-orange);
-      }
-      .glow-blue {
-        box-shadow: 0 0 0 2px var(--glow-blue), 0 0 26px -2px var(--glow-blue);
-      }
-      .tile {
-        width: 1.45em;
-        height: 1.45em;
-        border-radius: 0.3em;
-        background: radial-gradient(circle, var(--glow-orange) 42%, transparent 48%) 0 0 / 4px 4px;
-      }
-      .tile.blue {
-        background: radial-gradient(circle, var(--glow-blue) 42%, transparent 48%) 0 0 / 4px 4px;
-      }
-      .split {
-        width: 1px;
-        height: 22px;
-        background: var(--island-dim);
-        opacity: 0.4;
-      }
-      .onair {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.4rem;
-        padding: 0.2rem 0.6rem;
-        border-radius: 999px;
-        background: var(--onair-bg);
-        font-weight: 700;
-        font-size: 0.85rem;
-      }
-      .onair::before {
-        content: "";
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background: var(--onair);
-      }
-      .island svg {
-        width: 1.05em;
-        height: 1.05em;
-      }
-      .wave {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.12em;
-        height: 1.2em;
-      }
-      .wave i {
-        width: 0.18em;
-        border-radius: 0.1em;
-        background: var(--mint);
-      }
-      .wave i:nth-child(n + 4) {
-        background: var(--island-dim);
-        opacity: 0.6;
-      }
-      .join {
-        padding: 0.15rem 0.6rem;
-        border-radius: 999px;
-        background: var(--sea);
-        color: var(--on-sea);
-        font-weight: 600;
-        font-size: 0.85rem;
-      }
-      .dim {
-        color: var(--island-dim);
-      }
-
       .captions {
         position: relative;
         min-height: 3.2rem;
@@ -361,31 +274,29 @@
         position: absolute;
         inset: 0 auto auto 0;
         color: var(--ink-soft);
-        font-size: var(--step-0);
         opacity: 0;
       }
       .caption:first-child {
         opacity: 1;
       }
-
       @media (prefers-reduced-motion: no-preference) {
         .island,
         .caption {
-          animation: cycle 17.5s linear infinite;
-          animation-delay: calc(var(--i) * 3.5s - 17.5s);
+          animation: cycle 21s linear infinite;
+          animation-delay: calc(var(--i) * 3.5s - 21s);
         }
       }
       @keyframes cycle {
         0% {
           opacity: 0;
         }
-        1.5% {
+        1.2% {
           opacity: 1;
         }
-        18.5% {
+        15.4% {
           opacity: 1;
         }
-        20% {
+        16.6% {
           opacity: 0;
         }
         100% {
@@ -400,63 +311,109 @@
       .section-head {
         display: grid;
         gap: var(--space-2);
-        max-width: 36rem;
-        margin-bottom: var(--space-4);
+        max-width: 34rem;
+        min-width: 0;
       }
       .section-head p {
         color: var(--ink-soft);
         font-size: var(--step-1);
       }
-
-      .shows {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: var(--space-4) var(--space-4);
-        margin: 0;
-        padding: var(--space-4) 0 0;
-        border-top: 1px solid var(--line);
-      }
-      .shows dt {
-        font-weight: 600;
-        font-size: var(--step-1);
-      }
-      .shows dd {
-        margin: 0.35rem 0 0;
+      .note {
         color: var(--ink-soft);
+        font-size: var(--step--1);
       }
 
-      .tidy {
+      /* Weather: a night band with four real pills */
+      .weather {
+        margin-top: var(--space-6);
+        padding: var(--space-5) 0;
+        background: var(--night);
+      }
+      .weather h2 {
+        color: var(--bar-text);
+      }
+      .weather .section-head p {
+        color: var(--night-soft);
+      }
+      .weather-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-3) var(--space-4);
+        margin-top: var(--space-4);
+      }
+      .weather-grid img {
+        height: 60px;
+        width: auto;
+      }
+
+      /* Two-column feature rows */
+      .feature {
         display: grid;
         grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-        gap: var(--space-4);
+        gap: var(--space-5);
         align-items: center;
       }
-      .tidy .section-head {
-        margin-bottom: 0;
+      .feature.flip .shot {
+        order: -1;
       }
       .shot {
         margin: 0;
-        padding: var(--space-3);
+        display: grid;
+        place-items: center;
+        padding: var(--space-4);
         border-radius: var(--radius-media);
         background: var(--sky-deep);
       }
       .shot img {
+        border-radius: 12px;
+        box-shadow: 0 18px 40px -18px var(--shadow);
+      }
+      .shot .gif {
         width: 100%;
         max-width: 655px;
-        margin-inline: auto;
-        border-radius: 10px;
+        box-shadow: none;
       }
-      .note {
+      .shot .clip {
+        width: 388px;
+      }
+
+      /* Shelf: copy above, the card full width */
+      .shelf-shot {
+        margin: var(--space-4) 0 0;
+        padding: var(--space-5) var(--space-4);
+        border-radius: var(--radius-media);
+        background: linear-gradient(90deg, var(--wall-a), var(--wall-b));
+        display: grid;
+        place-items: center;
+      }
+      .shelf-shot img {
+        width: 640px;
+        border-radius: 22px;
+        box-shadow: 0 24px 50px -20px var(--shadow);
+      }
+
+      .also {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: var(--space-4);
+        margin: var(--space-4) 0 0;
+        padding: var(--space-4) 0 0;
+        border-top: 1px solid var(--line);
+      }
+      .also dt {
+        font-weight: 600;
+        font-size: var(--step-1);
+      }
+      .also dd {
+        margin: 0.35rem 0 0;
         color: var(--ink-soft);
-        font-size: var(--step--1);
-        margin-top: var(--space-2);
       }
 
       .steps {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: var(--space-4);
-        margin: 0;
+        margin: var(--space-4) 0 0;
         padding: var(--space-4) 0 0;
         list-style: none;
         counter-reset: step;
@@ -500,36 +457,43 @@
         align-items: center;
         justify-content: space-between;
         gap: var(--space-2);
-        font-size: var(--step--1);
-        color: var(--ink-soft);
       }
 
       @media (max-width: 880px) {
-        .shows,
+        .feature,
+        .also,
         .steps {
           grid-template-columns: minmax(0, 1fr);
           gap: var(--space-3);
         }
-        .tidy {
-          grid-template-columns: minmax(0, 1fr);
+        .feature.flip .shot {
+          order: 0;
+        }
+        .shot {
+          padding: var(--space-3);
         }
       }
       @media (max-width: 600px) {
         .bar {
           justify-content: center;
-          padding-inline: 0.75rem;
+          padding-inline: 0.6em;
         }
         .bar-glyph,
         .bar-clock {
           display: none;
         }
-        .island-slot {
-          width: 100%;
-          max-width: 16em;
-        }
         .island {
           right: 50%;
           transform: translateX(50%);
+        }
+        .island-slot {
+          width: 100%;
+        }
+        .weather-grid img {
+          height: 48px;
+        }
+        .shelf-shot {
+          padding: var(--space-3) var(--space-2);
         }
         section {
           padding-block: var(--space-5) 0;
@@ -570,101 +534,106 @@
             </div>
           </div>
 
-          <div class="stage" aria-label="The Islet island in the menu bar, cycling through what it shows">
+          <div class="stage" role="img" aria-label="The Islet island in the menu bar, cycling through music, AI agents, a meeting and the weather">
             <div class="bar">
               <div class="island-slot">
-                <div class="island glow-orange" style="--i: 0">
-                  <span class="tile" aria-hidden="true"></span>
-                  <span>Claude Code</span>
-                  <span class="dim">0:44</span>
-                </div>
-                <div class="island" style="--i: 1">
-                  <span class="tile" aria-hidden="true"></span>
-                  <span>2:10</span>
-                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 17.5a2.5 2.5 0 1 1-2-2.45V5l10-2v10.5a2.5 2.5 0 1 1-2-2.45V6.3L9 7.5z" /></svg>
-                  <span class="wave" aria-hidden="true"><i style="height: 0.50em"></i><i style="height: 1.00em"></i><i style="height: 0.69em"></i><i style="height: 0.38em"></i><i style="height: 0.38em"></i><i style="height: 0.38em"></i></span>
-                </div>
-                <div class="island" style="--i: 2">
-                  <span class="onair">ON AIR</span>
-                  <span>12:34</span>
-                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z" /></svg>
-                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v2.5l5-3v11l-5-3V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>
-                </div>
-                <div class="island glow-blue" style="--i: 3">
-                  <span class="tile blue" aria-hidden="true"></span>
-                  <span>1:35</span>
-                  <span class="split" aria-hidden="true"></span>
-                  <span class="tile" aria-hidden="true"></span>
-                  <span>0:20</span>
-                </div>
-                <div class="island" style="--i: 4">
-                  <span>Design review</span>
-                  <span class="dim">in 4 min</span>
-                  <span class="join">Join</span>
-                </div>
+                <img class="island" style="--i: 0" src="media/pill-music.png" alt="" />
+                <img class="island" style="--i: 1" src="media/pill-agent.png" alt="" />
+                <img class="island" style="--i: 2" src="media/pill-agents.png" alt="" />
+                <img class="island" style="--i: 3" src="media/pill-split.png" alt="" />
+                <img class="island" style="--i: 4" src="media/pill-meeting.png" alt="" />
+                <img class="island" style="--i: 5" src="media/pill-weather-sun.png" alt="" />
               </div>
-              <svg class="bar-glyph" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 18.5a1.75 1.75 0 1 1 0 3.5 1.75 1.75 0 0 1 0-3.5zM12 13c1.9 0 3.6.75 4.9 2l-1.5 1.5A4.9 4.9 0 0 0 12 15c-1.3 0-2.5.5-3.4 1.5L7.1 15A6.9 6.9 0 0 1 12 13zm0-5c3.3 0 6.2 1.3 8.4 3.4L19 12.8A9.9 9.9 0 0 0 12 10a9.9 9.9 0 0 0-7 2.8l-1.4-1.4C5.8 9.3 8.7 8 12 8z" /></svg>
+              <img class="bar-glyph" src="media/sym-wifi.png" alt="" />
+              <img class="bar-glyph" src="media/sym-controls.png" alt="" />
               <span class="bar-clock">Mon 9:41</span>
             </div>
-            <div class="captions" aria-live="off">
-              <p class="caption" style="--i: 0">An AI agent at work, with its clock and its glow.</p>
-              <p class="caption" style="--i: 1">Music from any app or browser tab, with a live timeline.</p>
-              <p class="caption" style="--i: 2">On a call: the timer, your mic and your camera.</p>
-              <p class="caption" style="--i: 3">Two agents at once share the island.</p>
+            <div class="captions" aria-hidden="true">
+              <p class="caption" style="--i: 0">Music from any app or browser tab, with a live timeline.</p>
+              <p class="caption" style="--i: 1">An AI agent at work, with its clock and its glow.</p>
+              <p class="caption" style="--i: 2">Two agents share the island; a finished one turns green.</p>
+              <p class="caption" style="--i: 3">Music and an agent, side by side.</p>
               <p class="caption" style="--i: 4">Your next meeting counts down, then Join.</p>
+              <p class="caption" style="--i: 5">Nothing going on: the weather, drawn live.</p>
             </div>
           </div>
         </div>
-
-        <section aria-labelledby="island-heading">
-          <div class="section-head">
-            <h2 id="island-heading">One island, whatever you're doing.</h2>
-            <p>It changes with your day and gets out of the way when nothing is going on.</p>
-          </div>
-          <dl class="shows">
-            <div><dt>Music</dt><dd>Apple Music, Spotify or any playing tab.</dd></div>
-            <div><dt>Meetings</dt><dd>A countdown, then Join for Zoom, Teams, Meet and Webex.</dd></div>
-            <div><dt>Calls</dt><dd>Timer, mic and camera while you're on air.</dd></div>
-            <div><dt>AI agents</dt><dd>Claude, Claude Code and Cursor while they work.</dd></div>
-            <div><dt>Weather</dt><dd>A live scene, down to the moon phase.</dd></div>
-            <div><dt>Clipboard</dt><dd>Search everything you copied with ⇧⌘V.</dd></div>
-          </dl>
-        </section>
-
-        <section class="tidy" aria-labelledby="tidy-heading">
-          <div class="section-head">
-            <h2 id="tidy-heading">Hide icons with one drag.</h2>
-            <p>⌘-drag an icon onto the pill to hide it. Click the Islet icon and it's back, with its real menu.</p>
-            <p class="note">On macOS 27, icons hide per app.</p>
-          </div>
-          <figure class="shot">
-            <img
-              src="media/hide-icons.gif"
-              width="655"
-              height="140"
-              alt="Menu bar icons being dragged onto the Islet pill to hide them"
-              loading="lazy"
-            />
-          </figure>
-        </section>
-
-        <section aria-labelledby="install-heading">
-          <div class="section-head">
-            <h2 id="install-heading">Install in a minute.</h2>
-          </div>
-          <ol class="steps">
-            <li><strong>Download</strong>The DMG is signed and notarized by Apple.</li>
-            <li><strong>Drag to Applications</strong>Open the DMG and drop Islet in.</li>
-            <li><strong>Allow Accessibility</strong>Islet asks once; updates keep it.</li>
-          </ol>
-          <div class="install-actions">
-            <a class="button" data-download href="https://github.com/dophuan/islet-release/releases/latest">Download for Mac</a>
-            <p class="release-error" data-error hidden>
-              Couldn't load the latest release. The button opens the releases page instead.
-            </p>
-          </div>
-        </section>
       </main>
+    </div>
+
+    <section class="weather" aria-labelledby="weather-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="weather-heading">The weather, drawn live.</h2>
+          <p>Sun, rain, snow, stars and the real moon phase, behind your city's temperature.</p>
+        </div>
+        <div class="weather-grid">
+          <img src="media/pill-weather-sun.png" width="157" height="30" alt="Sunny, 24 degrees in Lisbon" loading="lazy" />
+          <img src="media/pill-weather-rain.png" width="126" height="30" alt="Rain, 12 degrees in London" loading="lazy" />
+          <img src="media/pill-weather-night.png" width="147" height="30" alt="A clear night, 18 degrees in Hanoi" loading="lazy" />
+          <img src="media/pill-weather-snow.png" width="114" height="30" alt="Snow, minus 3 degrees in Oslo" loading="lazy" />
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <section class="feature" aria-labelledby="icons-heading">
+        <div class="section-head">
+          <h2 id="icons-heading">Hide icons with one drag.</h2>
+          <p>⌘-drag an icon onto the pill to hide it. Click the Islet icon and it's back, with its real menu.</p>
+          <p class="note">On macOS 27, icons hide per app.</p>
+        </div>
+        <figure class="shot">
+          <img class="gif" src="media/hide-icons.gif" width="655" height="140" alt="Menu bar icons dragged onto the Islet pill to hide them" loading="lazy" />
+        </figure>
+      </section>
+
+      <section class="feature flip" aria-labelledby="clip-heading">
+        <div class="section-head">
+          <h2 id="clip-heading">Everything you copied.</h2>
+          <p>Press <kbd>⇧⌘V</kbd> anywhere. Search text, links, files and colours, then paste.</p>
+        </div>
+        <figure class="shot">
+          <img class="clip" src="media/clipboard.png" width="388" height="440" alt="Islet's clipboard history with an invoice note, a meeting link, a PDF, a colour and a phone number" loading="lazy" />
+        </figure>
+      </section>
+
+      <section aria-labelledby="shelf-heading">
+        <div class="section-head">
+          <h2 id="shelf-heading">A shelf beside the island.</h2>
+          <p>Drop files, links and notes on it; screenshots land there on their own. Drag them into any app or AirDrop.</p>
+        </div>
+        <figure class="shelf-shot">
+          <img src="media/shelf.png" width="640" height="147" alt="The Islet shelf holding a note, a link, an image and a stack of screenshots" loading="lazy" />
+        </figure>
+      </section>
+
+      <section aria-labelledby="also-heading">
+        <div class="section-head">
+          <h2 id="also-heading">And it keeps up with your day.</h2>
+        </div>
+        <dl class="also">
+          <div><dt>Meetings</dt><dd>A countdown, then Join for Zoom, Teams, Meet and Webex.</dd></div>
+          <div><dt>Calls</dt><dd>Timer, mic and camera while you're on air.</dd></div>
+          <div><dt>AI agents</dt><dd>Claude, Claude Code and Cursor while they work.</dd></div>
+          <div><dt>Keep Awake</dt><dd>For a set time, or while an agent works.</dd></div>
+        </dl>
+      </section>
+
+      <section aria-labelledby="install-heading">
+        <div class="section-head">
+          <h2 id="install-heading">Install in a minute.</h2>
+        </div>
+        <ol class="steps">
+          <li><strong>Download</strong>The DMG is signed and notarized by Apple.</li>
+          <li><strong>Drag to Applications</strong>Open the DMG and drop Islet in.</li>
+          <li><strong>Allow Accessibility</strong>Islet asks once; updates keep it.</li>
+        </ol>
+        <div class="install-actions">
+          <a class="button" data-download href="https://github.com/dophuan/islet-release/releases/latest">Download for Mac</a>
+          <p class="release-error" data-error hidden>Couldn't load the latest release. The button opens the releases page instead.</p>
+        </div>
+      </section>
     </div>
 
     <footer>
